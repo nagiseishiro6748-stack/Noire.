@@ -128,8 +128,16 @@
     </div>
   </section>
 
-  <!-- Footer -->
-  <footer class="border-t border-noire-border bg-noire-bg p-8 text-center text-xs text-zinc-500 space-y-3">
+  <!-- Instagram QR Code & Footer -->
+  <footer class="border-t border-noire-border bg-noire-bg p-8 text-center text-xs text-zinc-500 space-y-5">
+    <div class="max-w-xs mx-auto bg-noire-card border border-noire-border rounded-2xl p-4 space-y-2.5">
+      <p class="text-[10px] uppercase tracking-[0.2em] text-zinc-400 font-semibold">Scan to Visit Instagram</p>
+      <div class="bg-white p-2.5 rounded-xl inline-block">
+        <img id="instaQrImage" src="noire-instagram-qr.png" alt="@NOIRESTORE2026 Instagram QR Code" onerror="handleQrFallback()" class="w-40 h-48 object-contain rounded-lg mx-auto" />
+      </div>
+      <p class="text-xs font-bold tracking-wider text-white">@NOIRESTORE2026</p>
+    </div>
+
     <p>bKash / Nagad / WhatsApp: <a id="footerWhatsappNumLink" href="https://wa.me/8801716454858" target="_blank" rel="noopener noreferrer" class="text-zinc-300 hover:text-white underline">+880 1716-454858 (01716454858)</a></p>
     <div class="flex justify-center gap-6">
       <a id="footerInstaLink" href="https://www.instagram.com/noirestore2026?lqvp=Y2kwMzdocTg5ZG9o" target="_blank" rel="noopener noreferrer" class="text-zinc-300 hover:text-white underline">Instagram</a>
@@ -292,6 +300,10 @@
             <input type="url" id="setInstaUrl" class="w-full bg-black border border-zinc-700 rounded p-2 text-white" />
           </div>
           <div class="space-y-2">
+            <label class="block text-zinc-400">Instagram QR Image Path or URL (optional)</label>
+            <input type="text" id="setQrUrl" placeholder="noire-instagram-qr.png" class="w-full bg-black border border-zinc-700 rounded p-2 text-white" />
+          </div>
+          <div class="space-y-2">
             <label class="block text-zinc-400">Facebook Page URL</label>
             <input type="url" id="setFbUrl" class="w-full bg-black border border-zinc-700 rounded p-2 text-white" />
           </div>
@@ -312,6 +324,7 @@
 
     let storeSettings = {
       instaUrl: DEFAULT_INSTA,
+      qrUrl: "noire-instagram-qr.png",
       fbUrl: "https://www.facebook.com",
       contactNum: "01716454858"
     };
@@ -368,6 +381,13 @@
       try { localStorage.setItem("noire_prods", JSON.stringify(products)); } catch (e) {}
     }
 
+    function handleQrFallback() {
+      const img = document.getElementById("instaQrImage");
+      if (!img) return;
+      img.onerror = null;
+      img.src = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" + encodeURIComponent(storeSettings.instaUrl);
+    }
+
     function applyStoreSettingsToUI() {
       const cleanNum = storeSettings.contactNum.replace(/\D/g, "");
       const waIntl = cleanNum.startsWith("880") ? cleanNum : "88" + cleanNum;
@@ -375,6 +395,10 @@
       document.getElementById("menuInstaLink").href = storeSettings.instaUrl;
       document.getElementById("heroInstaLink").href = storeSettings.instaUrl;
       document.getElementById("footerInstaLink").href = storeSettings.instaUrl;
+
+      const qrImg = document.getElementById("instaQrImage");
+      qrImg.onerror = handleQrFallback;
+      qrImg.src = storeSettings.qrUrl || ("https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" + encodeURIComponent(storeSettings.instaUrl));
 
       document.getElementById("menuFbLink").href = storeSettings.fbUrl;
       document.getElementById("footerFbLink").href = storeSettings.fbUrl;
@@ -841,22 +865,25 @@
 
     function loadSettingsIntoForm() {
       document.getElementById("setInstaUrl").value = storeSettings.instaUrl;
+      document.getElementById("setQrUrl").value = storeSettings.qrUrl;
       document.getElementById("setFbUrl").value = storeSettings.fbUrl;
       document.getElementById("setContactNum").value = storeSettings.contactNum;
     }
 
     function saveStoreSettings() {
       const insta = document.getElementById("setInstaUrl").value.trim();
+      const qr = document.getElementById("setQrUrl").value.trim();
       const fb = document.getElementById("setFbUrl").value.trim();
       const num = document.getElementById("setContactNum").value.trim();
 
       if (insta) storeSettings.instaUrl = insta;
+      storeSettings.qrUrl = qr;
       if (fb) storeSettings.fbUrl = fb;
       if (num) storeSettings.contactNum = num;
 
       try { localStorage.setItem("noire_settings", JSON.stringify(storeSettings)); } catch (e) {}
       applyStoreSettingsToUI();
-      alert("Store links and contact number updated!");
+      alert("Store links, QR code, and contact number updated!");
     }
 
     function isValidTrxId(trx) {
