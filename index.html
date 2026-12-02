@@ -73,7 +73,7 @@
         <button type="button" onclick="selectCategory('Children', true)" class="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-zinc-800">Children's Clothes</button>
         <a href="#about" onclick="toggleSideMenu()" class="block w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-zinc-800 text-zinc-300">About Us</a>
         <div class="pt-3 mt-3 border-t border-zinc-800 space-y-1">
-          <a id="menuInstaLink" href="https://www.instagram.com/noire.official" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs text-zinc-300 hover:bg-zinc-800 hover:text-white">
+          <a id="menuInstaLink" href="https://www.instagram.com/noirestore2026?lqvp=Y2kwMzdocTg5ZG9o" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs text-zinc-300 hover:bg-zinc-800 hover:text-white">
             <span>Instagram</span>
             <span>↗</span>
           </a>
@@ -99,7 +99,7 @@
     <div class="flex flex-wrap items-center justify-center gap-3">
       <a href="#catalog" class="bg-white text-black text-sm font-semibold px-6 py-3 rounded-full hover:bg-zinc-200">Explore Collection</a>
       <a id="heroWhatsappLink" href="https://wa.me/8801716454858?text=Assalamu%20Alaikum%20Noire%2C%20I%20have%20a%20question%20about%20an%20order." target="_blank" rel="noopener noreferrer" class="border border-zinc-700 hover:border-white text-white text-sm font-semibold px-6 py-3 rounded-full">Ask on WhatsApp</a>
-      <a id="heroInstaLink" href="https://www.instagram.com/noire.official" target="_blank" rel="noopener noreferrer" class="border border-zinc-700 hover:border-white text-zinc-300 hover:text-white text-sm font-semibold px-6 py-3 rounded-full">Follow on Instagram</a>
+      <a id="heroInstaLink" href="https://www.instagram.com/noirestore2026?lqvp=Y2kwMzdocTg5ZG9o" target="_blank" rel="noopener noreferrer" class="border border-zinc-700 hover:border-white text-zinc-300 hover:text-white text-sm font-semibold px-6 py-3 rounded-full">Follow on Instagram</a>
     </div>
   </section>
 
@@ -132,7 +132,7 @@
   <footer class="border-t border-noire-border bg-noire-bg p-8 text-center text-xs text-zinc-500 space-y-3">
     <p>bKash / Nagad / WhatsApp: <a id="footerWhatsappNumLink" href="https://wa.me/8801716454858" target="_blank" rel="noopener noreferrer" class="text-zinc-300 hover:text-white underline">+880 1716-454858 (01716454858)</a></p>
     <div class="flex justify-center gap-6">
-      <a id="footerInstaLink" href="https://www.instagram.com/noire.official" target="_blank" rel="noopener noreferrer" class="text-zinc-300 hover:text-white underline">Instagram</a>
+      <a id="footerInstaLink" href="https://www.instagram.com/noirestore2026?lqvp=Y2kwMzdocTg5ZG9o" target="_blank" rel="noopener noreferrer" class="text-zinc-300 hover:text-white underline">Instagram</a>
       <a id="footerFbLink" href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" class="text-zinc-300 hover:text-white underline">Facebook</a>
       <a id="footerWhatsappLink" href="https://wa.me/8801716454858" target="_blank" rel="noopener noreferrer" class="text-zinc-300 hover:text-white underline">WhatsApp</a>
     </div>
@@ -254,10 +254,8 @@
 
         <!-- TAB 1: INVENTORY & PRODUCTS -->
         <div id="adminTab-inventory" class="space-y-4">
-          <!-- Inventory Summary Strip -->
           <div id="inventoryStats" class="grid grid-cols-3 gap-3 text-center text-xs"></div>
 
-          <!-- Add Product Form -->
           <div class="bg-zinc-900 p-4 rounded-lg border border-zinc-800 space-y-3 text-xs">
             <p class="font-bold text-white uppercase tracking-wider text-[11px]">Add New Product</p>
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
@@ -274,7 +272,6 @@
             <button type="button" onclick="addNewProduct()" class="w-full bg-white hover:bg-zinc-200 text-black font-bold py-2 rounded">Add Product to Storefront</button>
           </div>
 
-          <!-- Product & Stock List -->
           <div id="adminProductList" class="space-y-2"></div>
         </div>
 
@@ -311,9 +308,10 @@
   <script>
     const OWNER_EMAIL = "noire.official91@gmail.com";
     const ADMIN_PASS = "noirestore";
+    const DEFAULT_INSTA = "https://www.instagram.com/noirestore2026?lqvp=Y2kwMzdocTg5ZG9o";
 
     let storeSettings = {
-      instaUrl: "https://www.instagram.com/noire.official",
+      instaUrl: DEFAULT_INSTA,
       fbUrl: "https://www.facebook.com",
       contactNum: "01716454858"
     };
@@ -875,7 +873,6 @@
         return;
       }
 
-      // Verify stock before checkout
       for (let k = 0; k < cart.length; k++) {
         const cartItem = cart[k];
         const prod = products.find(function(p) { return p.id === cartItem.id; });
@@ -940,7 +937,6 @@
         });
         if (!res.ok) throw new Error("Request failed");
 
-        // Deduct purchased quantities from product stock & increment sold count
         cart.forEach(function(cartItem) {
           const prod = products.find(function(p) { return p.id === cartItem.id; });
           if (prod) {
@@ -952,7 +948,6 @@
         });
         saveProducts();
 
-        // Save order to Admin Panel Order Log
         orderHistory.unshift({
           customer: custName,
           phone: custPhone,
