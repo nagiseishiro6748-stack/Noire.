@@ -73,10 +73,6 @@
         <button type="button" onclick="selectCategory('Children', true)" class="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-zinc-800">Children's Clothes</button>
         <a href="#about" onclick="toggleSideMenu()" class="block w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-zinc-800 text-zinc-300">About Us</a>
         <div class="pt-3 mt-3 border-t border-zinc-800 space-y-1">
-          <a id="menuInstaLink" href="https://www.instagram.com/noirestore2026?lqvp=Y2kwMzdocTg5ZG9o" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs text-zinc-300 hover:bg-zinc-800 hover:text-white">
-            <span>Instagram (@NOIRESTORE2026)</span>
-            <span>↗</span>
-          </a>
           <a id="menuFbLink" href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs text-zinc-300 hover:bg-zinc-800 hover:text-white">
             <span>Facebook</span>
             <span>↗</span>
@@ -99,7 +95,6 @@
     <div class="flex flex-wrap items-center justify-center gap-3">
       <a href="#catalog" class="bg-white text-black text-sm font-semibold px-6 py-3 rounded-full hover:bg-zinc-200">Explore Collection</a>
       <a id="heroWhatsappLink" href="https://wa.me/8801716454858?text=Assalamu%20Alaikum%20Noire%2C%20I%20have%20a%20question%20about%20an%20order." target="_blank" rel="noopener noreferrer" class="border border-zinc-700 hover:border-white text-white text-sm font-semibold px-6 py-3 rounded-full">Ask on WhatsApp</a>
-      <a id="heroInstaLink" href="https://www.instagram.com/noirestore2026?lqvp=Y2kwMzdocTg5ZG9o" target="_blank" rel="noopener noreferrer" class="border border-zinc-700 hover:border-white text-zinc-300 hover:text-white text-sm font-semibold px-6 py-3 rounded-full">Instagram @NOIRESTORE2026</a>
     </div>
   </section>
 
@@ -132,7 +127,6 @@
   <footer class="border-t border-noire-border bg-noire-bg p-8 text-center text-xs text-zinc-500 space-y-3">
     <p>bKash / Nagad / WhatsApp: <a id="footerWhatsappNumLink" href="https://wa.me/8801716454858" target="_blank" rel="noopener noreferrer" class="text-zinc-300 hover:text-white underline">+880 1716-454858 (01716454858)</a></p>
     <div class="flex justify-center gap-6">
-      <a id="footerInstaLink" href="https://www.instagram.com/noirestore2026?lqvp=Y2kwMzdocTg5ZG9o" target="_blank" rel="noopener noreferrer" class="text-zinc-300 hover:text-white underline">Instagram (@NOIRESTORE2026)</a>
       <a id="footerFbLink" href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" class="text-zinc-300 hover:text-white underline">Facebook</a>
       <a id="footerWhatsappLink" href="https://wa.me/8801716454858" target="_blank" rel="noopener noreferrer" class="text-zinc-300 hover:text-white underline">WhatsApp</a>
     </div>
@@ -288,10 +282,6 @@
         <div id="adminTab-settings" class="space-y-3 hidden text-xs bg-zinc-900 p-4 rounded-lg border border-zinc-800">
           <p class="font-bold text-white uppercase tracking-wider text-[11px]">Storefront Links & Contact Settings</p>
           <div class="space-y-2">
-            <label class="block text-zinc-400">Instagram Page URL</label>
-            <input type="url" id="setInstaUrl" class="w-full bg-black border border-zinc-700 rounded p-2 text-white" />
-          </div>
-          <div class="space-y-2">
             <label class="block text-zinc-400">Facebook Page URL</label>
             <input type="url" id="setFbUrl" class="w-full bg-black border border-zinc-700 rounded p-2 text-white" />
           </div>
@@ -308,10 +298,8 @@
   <script>
     const OWNER_EMAIL = "noire.official91@gmail.com";
     const ADMIN_PASS = "noirestore";
-    const DEFAULT_INSTA = "https://www.instagram.com/noirestore2026?lqvp=Y2kwMzdocTg5ZG9o";
 
     let storeSettings = {
-      instaUrl: DEFAULT_INSTA,
       fbUrl: "https://www.facebook.com",
       contactNum: "01716454858"
     };
@@ -371,10 +359,6 @@
     function applyStoreSettingsToUI() {
       const cleanNum = storeSettings.contactNum.replace(/\D/g, "");
       const waIntl = cleanNum.startsWith("880") ? cleanNum : "88" + cleanNum;
-
-      document.getElementById("menuInstaLink").href = storeSettings.instaUrl;
-      document.getElementById("heroInstaLink").href = storeSettings.instaUrl;
-      document.getElementById("footerInstaLink").href = storeSettings.instaUrl;
 
       document.getElementById("menuFbLink").href = storeSettings.fbUrl;
       document.getElementById("footerFbLink").href = storeSettings.fbUrl;
@@ -840,17 +824,14 @@
     }
 
     function loadSettingsIntoForm() {
-      document.getElementById("setInstaUrl").value = storeSettings.instaUrl;
       document.getElementById("setFbUrl").value = storeSettings.fbUrl;
       document.getElementById("setContactNum").value = storeSettings.contactNum;
     }
 
     function saveStoreSettings() {
-      const insta = document.getElementById("setInstaUrl").value.trim();
       const fb = document.getElementById("setFbUrl").value.trim();
       const num = document.getElementById("setContactNum").value.trim();
 
-      if (insta) storeSettings.instaUrl = insta;
       if (fb) storeSettings.fbUrl = fb;
       if (num) storeSettings.contactNum = num;
 
