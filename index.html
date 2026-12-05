@@ -303,10 +303,12 @@
       <!-- Admin PIN Lock Screen -->
       <div id="admin-lock-screen" class="py-8 text-center max-w-sm mx-auto">
         <i data-lucide="lock" class="w-8 h-8 text-noire-gold mx-auto mb-3"></i>
-        <p class="text-sm text-zinc-300 mb-4">Enter Admin PIN to manage inventory & upload product photos.</p>
-        <input type="password" id="admin-pin-input" placeholder="Default PIN: noire2026"
+        <p class="text-sm text-zinc-300 mb-4">Enter your Admin PIN to manage inventory &amp; upload product photos.</p>
+        <input type="password" id="admin-pin-input" placeholder="Enter Admin PIN"
+          onkeydown="if(event.key==='Enter') unlockAdmin()"
           class="w-full px-4 py-3 rounded-lg bg-noire-800 border border-white/15 text-center text-white text-sm mb-3 focus:outline-none focus:border-noire-gold" />
-        <button onclick="unlockAdmin()" class="w-full py-3 rounded-lg bg-white text-black text-xs uppercase tracking-widest font-semibold hover:bg-noire-champagne transition">
+        <p id="admin-pin-error" class="hidden text-xs text-red-400 mb-3">Incorrect PIN. Try again.</p>
+        <button type="button" onclick="unlockAdmin()" class="w-full py-3 rounded-lg bg-white text-black text-xs uppercase tracking-widest font-semibold hover:bg-noire-champagne transition">
           Unlock Admin Panel
         </button>
       </div>
@@ -646,13 +648,19 @@ Please confirm my NOIRE order.`;
     }
 
     function unlockAdmin() {
-      const pin = document.getElementById("admin-pin-input").value;
-      if (pin === ADMIN_PIN) {
+      const input = document.getElementById("admin-pin-input");
+      const errorMsg = document.getElementById("admin-pin-error");
+
+      if (input.value === ADMIN_PIN) {
+        errorMsg.classList.add("hidden");
+        input.value = "";
         document.getElementById("admin-lock-screen").classList.add("hidden");
         document.getElementById("admin-dashboard").classList.remove("hidden");
         renderAdminProductList();
       } else {
-        alert("Incorrect Admin PIN.");
+        errorMsg.classList.remove("hidden");
+        input.value = "";
+        input.focus();
       }
     }
 
