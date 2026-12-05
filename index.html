@@ -23,10 +23,13 @@
         </div>
     </header>
 
-    <!-- Admin Panel (Hidden by default) -->
+    <!-- Admin Panel (Password Protected) -->
     <section id="adminSection" class="hidden bg-neutral-900 border-b border-neutral-800 px-6 py-8">
         <div class="max-w-xl mx-auto">
-            <h2 class="text-2xl mb-4 text-white">Add New Product</h2>
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl text-white">Add New Product</h2>
+                <button id="closeAdminBtn" class="text-xs uppercase tracking-widest text-neutral-500 hover:text-white">Close</button>
+            </div>
             <form id="productForm" class="space-y-4">
                 <div>
                     <label class="block text-xs uppercase tracking-wider text-neutral-400 mb-1">Product Name</label>
@@ -36,7 +39,7 @@
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs uppercase tracking-wider text-neutral-400 mb-1">Price (BDT / USD)</label>
-                        <input type="text" id="prodPrice" required placeholder="e.g., $120"
+                        <input type="text" id="prodPrice" required placeholder="e.g., ৳2,500"
                             class="w-full bg-neutral-950 border border-neutral-800 px-4 py-2.5 text-sm text-white focus:outline-none focus:border-neutral-500">
                     </div>
                     <div>
@@ -78,10 +81,10 @@
         &copy; 2026 Noire. All rights reserved.
     </footer>
 
-    <!-- Firebase + Cloudinary Logic -->
+    <!-- Firebase + Cloudinary + Ordering Logic -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         // 1. PASTE YOUR FIREBASE CONFIG OBJECT BELOW
         const firebaseConfig = {
@@ -93,9 +96,13 @@
             appId: "YOUR_APP_ID"
         };
 
-        // 2. YOUR CLOUDINARY CREDENTIALS (ALREADY CONFIGURED)
-        const CLOUDINARY_CLOUD_NAME = "oophhjpz";
+        // 2. YOUR CLOUDINARY CREDENTIALS
+        const CLOUDINARY_CLOUD_NAME = "oop8jhpz";
         const CLOUDINARY_UPLOAD_PRESET = "ml_default";
+
+        // 3. ADMIN PASSWORD & WHATSAPP NUMBER
+        const ADMIN_PASSWORD = "admin"; // Change this to your preferred password
+        const WHATSAPP_NUMBER = "8801608990938";
 
         // Initialize Firebase
         const app = initializeApp(firebaseConfig);
@@ -105,14 +112,36 @@
         // UI Elements
         const adminSection = document.getElementById("adminSection");
         const toggleAdminBtn = document.getElementById("toggleAdminBtn");
+        const closeAdminBtn = document.getElementById("closeAdminBtn");
         const productForm = document.getElementById("productForm");
         const submitBtn = document.getElementById("submitBtn");
         const statusMsg = document.getElementById("statusMsg");
         const productGrid = document.getElementById("productGrid");
 
-        // Toggle Admin Panel
+        let isAdminAuthenticated = false;
+
+        // Toggle Admin Panel with Passcode Check
         toggleAdminBtn.addEventListener("click", () => {
-            adminSection.classList.toggle("hidden");
+            if (adminSection.classList.contains("hidden")) {
+                if (!isAdminAuthenticated) {
+                    const enteredPassword = prompt("Enter Admin Passcode:");
+                    if (enteredPassword !== ADMIN_PASSWORD) {
+                        alert("Incorrect passcode. Access denied.");
+                        return;
+                    }
+                    isAdminAuthenticated = true;
+                }
+                adminSection.classList.remove("hidden");
+                renderProducts(latestDocs); // Show delete buttons when admin is open
+            } else {
+                adminSection.classList.add("hidden");
+                renderProducts(latestDocs);
+            }
+        });
+
+        closeAdminBtn.addEventListener("click", () => {
+            adminSection.classList.add("hidden");
+            renderProducts(latestDocs);
         });
 
         // Upload Image to Cloudinary
@@ -127,7 +156,7 @@
             });
 
             if (!response.ok) {
-                throw new Error("Cloudinary upload failed. Make sure 'ml_default' is set to Unsigned in Cloudinary settings.");
+                throw new Error("Cloudinary upload failed.");
             }
 
             const data = await response.json();
@@ -149,11 +178,9 @@
             statusMsg.textContent = "Uploading to Cloudinary...";
 
             try {
-                // Step 1: Upload image to Cloudinary
                 const imageUrl = await uploadImageToCloudinary(file);
-
-                // Step 2: Save product + image URL to Firestore
                 statusMsg.textContent = "Saving product to database...";
+                
                 await addDoc(productsRef, {
                     name,
                     price,
@@ -174,34 +201,71 @@
             }
         });
 
-        // Real-time Sync from Firestore across all devices
-        const q = query(productsRef, orderBy("createdAt", "desc"));
-        onSnapshot(q, (snapshot) => {
-            productGrid.innerHTML = "";
+        // Delete Product (Admin Only)
+        window.deleteProduct = async (id, event) => {
+            event.stopPropagation();
+            if (confirm("Delete this product from your store?")) {
+                try {
+                    await deleteDoc(doc(db, "products", id));
+                } catch (err) {
+                    alert("Error deleting product: " + err.message);
+                }
+            }
+        };
 
-            if (snapshot.empty) {
+        // Order Product via WhatsApp
+        window.orderProduct = (name, price) => {
+            const message = `Hello Noire, I would like to order:\n• Product: ${name}\n• Price: ${price}`;
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank');
+        };
+
+        // Render Grid
+        let latestDocs = [];
+        function renderProducts(docs) {
+            productGrid.innerHTML = "";
+            const isAdminOpen = !adminSection.classList.contains("hidden");
+
+            if (docs.length === 0) {
                 productGrid.innerHTML = `<p class="text-neutral-500 text-sm col-span-full">No products added yet. Open the Admin Panel to add your first item.</p>`;
                 return;
             }
 
-            snapshot.forEach((docSnap) => {
+            docs.forEach((docSnap) => {
                 const item = docSnap.data();
+                const id = docSnap.id;
                 const card = document.createElement("div");
-                card.className = "group bg-neutral-950 border border-neutral-900 overflow-hidden flex flex-col";
+                card.className = "group bg-neutral-950 border border-neutral-900 overflow-hidden flex flex-col justify-between";
+
                 card.innerHTML = `
-                    <div class="aspect-[4/5] bg-neutral-900 overflow-hidden relative">
-                        <img src="${item.imageUrl}" alt="${item.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                    </div>
-                    <div class="p-4 flex justify-between items-start">
-                        <div>
-                            <p class="text-[10px] uppercase tracking-widest text-neutral-500">${item.category}</p>
-                            <h3 class="text-lg font-medium text-white mt-0.5">${item.name}</h3>
+                    <div>
+                        <div class="aspect-[4/5] bg-neutral-900 overflow-hidden relative">
+                            <img src="${item.imageUrl}" alt="${item.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            ${isAdminOpen ? `<button onclick="deleteProduct('${id}', event)" class="absolute top-3 right-3 bg-red-600/90 hover:bg-red-600 text-white text-[10px] uppercase tracking-widest px-2.5 py-1">Delete</button>` : ''}
                         </div>
-                        <span class="text-sm text-neutral-300 font-light">${item.price}</span>
+                        <div class="p-4 flex justify-between items-start">
+                            <div>
+                                <p class="text-[10px] uppercase tracking-widest text-neutral-500">${item.category}</p>
+                                <h3 class="text-lg font-medium text-white mt-0.5">${item.name}</h3>
+                            </div>
+                            <span class="text-sm text-neutral-300 font-light">${item.price}</span>
+                        </div>
+                    </div>
+                    <div class="px-4 pb-4">
+                        <button onclick="orderProduct('${item.name.replace(/'/g, "\\'")}', '${item.price.replace(/'/g, "\\'")}')"
+                            class="w-full border border-neutral-700 hover:bg-white hover:text-black text-white py-2.5 text-xs uppercase tracking-widest transition">
+                            Order via WhatsApp
+                        </button>
                     </div>
                 `;
                 productGrid.appendChild(card);
             });
+        }
+
+        // Real-time Sync from Firestore
+        const q = query(productsRef, orderBy("createdAt", "desc"));
+        onSnapshot(q, (snapshot) => {
+            latestDocs = snapshot.docs;
+            renderProducts(latestDocs);
         });
     </script>
 </body>
